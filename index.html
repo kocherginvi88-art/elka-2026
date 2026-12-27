@@ -1,0 +1,783 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Моя ёлка достижений 2026</title>
+<style>
+  :root {
+    --text: #eef3ff;
+    --muted: #9fb0d0;
+    --line: rgba(255, 255, 255, .12);
+  }
+  * { box-sizing: border-box; }
+  html { background-color: #060f1e; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    min-height: 100vh;
+    color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background:
+      radial-gradient(1100px 620px at 12% -8%, #1d4478 0%, rgba(29, 68, 120, 0) 62%),
+      radial-gradient(900px 520px at 100% 2%, #21306a 0%, rgba(33, 48, 106, 0) 58%),
+      linear-gradient(180deg, #0a1a33 0%, #060f1e 100%);
+    background-attachment: fixed;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* снег */
+  #snow { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+  #snow i {
+    position: absolute; top: -6vh; border-radius: 50%; background: #fff; opacity: .65;
+    animation: fall linear infinite;
+  }
+  @keyframes fall { from { transform: translateY(-12vh); } to { transform: translateY(118vh); } }
+
+  .wrap { position: relative; z-index: 1; max-width: 1120px; margin: 0 auto; padding: 26px 16px 56px; }
+
+  /* шапка */
+  .hero { text-align: center; margin-bottom: 24px; }
+  .hero h1 { margin: 0; font-size: clamp(26px, 5vw, 44px); line-height: 1.12; letter-spacing: -.01em; }
+  .hero h1 .yr {
+    background: linear-gradient(180deg, #fff3c4, #ffb703);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .hero p.sub { margin: 10px auto 0; max-width: 580px; color: var(--muted); font-size: 15px; line-height: 1.5; }
+  .stats {
+    margin-top: 16px; display: inline-flex; gap: 8px; align-items: center;
+    padding: 8px 16px; border-radius: 999px; background: rgba(255, 255, 255, .07);
+    border: 1px solid var(--line); font-size: 14px; color: #dbe6ff;
+  }
+
+  /* сетка */
+  .grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.02fr) minmax(0, 1fr);
+    grid-template-areas: "tree form" "tree list";
+    column-gap: 22px; row-gap: 16px; align-items: start;
+  }
+
+  /* ёлка */
+  .tree-wrap {
+    grid-area: tree; position: sticky; top: 14px;
+    border-radius: 26px;
+    background:
+      radial-gradient(circle at 50% 28%, rgba(255, 209, 102, .12), rgba(255, 209, 102, 0) 62%),
+      rgba(255, 255, 255, .04);
+    border: 1px solid rgba(255, 255, 255, .09);
+    padding: 8px 8px 0;
+    overflow: hidden;
+  }
+  .tree-wrap svg { display: block; width: 100%; height: auto; }
+  .orn { cursor: pointer; outline: none; }
+  .orn:hover .cap, .orn:focus-visible .cap { filter: brightness(1.18); }
+  .orn .cap { transform-box: fill-box; transform-origin: center; transition: transform .15s ease; }
+  .orn:hover .cap { transform: scale(1.12); }
+  .orn .pop { animation: pop .55s ease-out; transform-box: fill-box; transform-origin: center; }
+  @keyframes pop { 0% { transform: scale(0); } 70% { transform: scale(1.25); } 100% { transform: scale(1); } }
+  .twinkle { animation: twinkle 2.6s ease-in-out infinite; }
+  @keyframes twinkle { 0%, 100% { opacity: .25; } 50% { opacity: 1; } }
+  .tree-hint {
+    text-align: center; color: var(--muted); font-size: 13px; padding: 4px 10px 14px;
+  }
+
+  /* форма */
+  form.card {
+    grid-area: form;
+    background: rgba(255, 255, 255, .06);
+    border: 1px solid var(--line);
+    border-radius: 22px; padding: 18px 18px 16px;
+    backdrop-filter: blur(8px);
+  }
+  form.card h2 { margin: 0 0 14px; font-size: 19px; font-weight: 700; letter-spacing: -.01em; }
+  .lbl { display: block; font-size: 13px; color: var(--muted); margin-bottom: 12px; }
+  .lbl span { display: block; margin-bottom: 6px; }
+  input[type="text"], textarea {
+    width: 100%; font: inherit; font-size: 16px; color: var(--text);
+    background: rgba(4, 12, 26, .45); border: 1px solid rgba(255, 255, 255, .16);
+    border-radius: 12px; padding: 11px 13px; outline: none;
+    transition: border-color .15s, box-shadow .15s;
+  }
+  input[type="text"]::placeholder, textarea::placeholder { color: #7c8db0; }
+  input[type="text"]:focus, textarea:focus { border-color: #ffd166; box-shadow: 0 0 0 3px rgba(255, 209, 102, .18); }
+  textarea { resize: vertical; min-height: 84px; line-height: 1.45; }
+  .meta { display: flex; align-items: center; justify-content: flex-end; font-size: 12px; color: var(--muted); margin-top: 6px; }
+  button.save {
+    width: 100%; margin-top: 12px; padding: 13px 18px; border: 0; border-radius: 14px;
+    font: inherit; font-size: 16px; font-weight: 700; color: #241a00; cursor: pointer;
+    background: linear-gradient(135deg, #ffe08a, #ffb703);
+    box-shadow: 0 8px 26px rgba(255, 183, 3, .28);
+    transition: transform .1s ease, filter .15s ease;
+  }
+  button.save:hover:not(:disabled) { filter: brightness(1.06); }
+  button.save:active:not(:disabled) { transform: translateY(1px); }
+  button.save:disabled { opacity: .65; cursor: default; }
+  .msg { min-height: 18px; margin-top: 10px; font-size: 13px; line-height: 1.35; }
+  .msg.err { color: #ff8f8f; }
+  .msg.ok { color: #7ee2b8; }
+
+  /* лента */
+  .list-wrap { grid-area: list; }
+  .list-head { display: flex; align-items: baseline; justify-content: space-between; margin: 4px 2px 10px; }
+  .list-head h2 { margin: 0; font-size: 17px; letter-spacing: -.01em; }
+  .list-head .cnt { font-size: 13px; color: var(--muted); }
+  .item {
+    display: block; width: 100%; text-align: left; font: inherit; color: inherit;
+    background: rgba(255, 255, 255, .05); border: 1px solid rgba(255, 255, 255, .09);
+    border-radius: 16px; padding: 13px 15px; margin-bottom: 10px; cursor: pointer;
+    transition: background .15s, border-color .15s, transform .1s;
+  }
+  .item:hover { background: rgba(255, 255, 255, .085); border-color: rgba(255, 255, 255, .18); }
+  .item:active { transform: scale(.995); }
+  .item .top { display: flex; align-items: center; gap: 9px; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; flex: 0 0 auto; box-shadow: 0 0 10px currentColor; }
+  .item .name { font-weight: 650; font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .item .num { font-size: 12px; color: var(--muted); flex: 0 0 auto; }
+  .item .time { margin-left: auto; font-size: 12px; color: var(--muted); flex: 0 0 auto; }
+  .item p { margin: 7px 0 0 19px; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 15px; }
+  .empty {
+    text-align: center; color: var(--muted); font-size: 14px; padding: 26px 16px;
+    border: 1px dashed rgba(255, 255, 255, .16); border-radius: 16px;
+  }
+
+  /* окно с достижением */
+  .modal {
+    position: fixed; inset: 0; z-index: 60; display: none;
+    align-items: center; justify-content: center; padding: 18px;
+    background: rgba(4, 10, 22, .66); backdrop-filter: blur(4px);
+  }
+  .modal.open { display: flex; }
+  .modal .box {
+    width: min(460px, 100%); max-height: 86vh; overflow: auto;
+    background: linear-gradient(180deg, #17305a, #0d1e39);
+    border: 1px solid rgba(255, 255, 255, .16); border-radius: 22px;
+    padding: 22px 22px 18px; box-shadow: 0 30px 90px rgba(0, 0, 0, .55);
+    position: relative;
+  }
+  .modal .close {
+    position: absolute; top: 10px; right: 10px; width: 34px; height: 34px;
+    border-radius: 50%; border: 0; background: rgba(255, 255, 255, .1); color: #fff;
+    font-size: 20px; line-height: 1; cursor: pointer;
+  }
+  .modal .close:hover { background: rgba(255, 255, 255, .18); }
+  .modal .badge { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
+  .modal h3 { margin: 10px 0 0; font-size: 22px; letter-spacing: -.01em; overflow-wrap: anywhere; }
+  .modal .txt { margin: 12px 0 0; font-size: 17px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .modal .foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 18px; }
+  .modal .when { font-size: 12px; color: var(--muted); }
+  .modal .del {
+    border: 1px solid rgba(255, 120, 120, .4); background: rgba(255, 90, 90, .12);
+    color: #ffb3b3; border-radius: 10px; padding: 8px 12px; font: inherit; font-size: 13px; cursor: pointer;
+  }
+  .modal .del:hover { background: rgba(255, 90, 90, .22); }
+
+  @media (max-width: 880px) {
+    .grid { grid-template-columns: 1fr; grid-template-areas: "form" "tree" "list"; row-gap: 18px; }
+    .tree-wrap { position: static; max-width: 480px; width: 100%; margin: 0 auto; }
+    .wrap { padding-top: 20px; }
+  }
+</style>
+</head>
+<body>
+<div id="snow" aria-hidden="true"></div>
+
+<div class="wrap">
+  <header class="hero">
+    <h1>🎄 Моя ёлка достижений <span class="yr">2026</span></h1>
+    <p class="sub">Напишите своё имя и достижение — оно появится шариком на ёлке, и его увидят все.</p>
+    <div class="stats" id="stats">Загружаю…</div>
+  </header>
+
+  <main class="grid">
+    <section class="tree-wrap">
+      <svg id="tree" viewBox="0 0 600 700" role="img" aria-label="Ёлка достижений">
+        <defs>
+          <linearGradient id="leaf" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#22815a"/>
+            <stop offset="1" stop-color="#0d4830"/>
+          </linearGradient>
+          <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+            <stop offset="0" stop-color="#ffd166" stop-opacity=".55"/>
+            <stop offset="1" stop-color="#ffd166" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+
+        <ellipse cx="300" cy="660" rx="235" ry="22" fill="#04101f" opacity=".55"/>
+        <circle cx="300" cy="60" r="130" fill="url(#glow)"/>
+
+        <rect x="276" y="598" width="48" height="58" rx="8" fill="#5d3c22"/>
+        <rect x="276" y="598" width="20" height="58" rx="8" fill="#6f4a2b"/>
+
+        <polygon points="300,70 165,300 435,300" fill="url(#leaf)"/>
+        <polygon points="300,205 120,455 480,455" fill="url(#leaf)"/>
+        <polygon points="300,370 75,610 525,610" fill="url(#leaf)"/>
+
+        <path d="M182 282 Q300 250 418 282" fill="none" stroke="#ffd166" stroke-width="2" opacity=".35"/>
+        <path d="M140 434 Q300 392 460 434" fill="none" stroke="#ffd166" stroke-width="2" opacity=".3"/>
+        <path d="M98 588 Q300 532 502 588" fill="none" stroke="#ffd166" stroke-width="2" opacity=".28"/>
+
+        <g id="lights">
+          <circle class="twinkle" cx="220" cy="268" r="5" fill="#ffe08a" style="animation-delay:-.2s"/>
+          <circle class="twinkle" cx="380" cy="266" r="5" fill="#7ee2b8" style="animation-delay:-1.1s"/>
+          <circle class="twinkle" cx="168" cy="420" r="5" fill="#8fd0ff" style="animation-delay:-.6s"/>
+          <circle class="twinkle" cx="300" cy="408" r="5" fill="#ff8fab" style="animation-delay:-1.8s"/>
+          <circle class="twinkle" cx="432" cy="418" r="5" fill="#ffe08a" style="animation-delay:-.9s"/>
+          <circle class="twinkle" cx="150" cy="572" r="5" fill="#ffe08a" style="animation-delay:-1.4s"/>
+          <circle class="twinkle" cx="300" cy="556" r="5" fill="#c7a4ff" style="animation-delay:-.3s"/>
+          <circle class="twinkle" cx="450" cy="572" r="5" fill="#7ee2b8" style="animation-delay:-2s"/>
+          <circle class="twinkle" cx="245" cy="160" r="4.5" fill="#8fd0ff" style="animation-delay:-1.6s"/>
+          <circle class="twinkle" cx="356" cy="176" r="4.5" fill="#ff8fab" style="animation-delay:-.7s"/>
+        </g>
+
+        <polygon points="300,14 306.5,31.1 324.7,32 310.5,43.4 315.3,61 300,51 284.7,61 289.5,43.4 275.3,32 293.5,31.1" fill="#ffd166"/>
+
+        <g id="ornaments"></g>
+      </svg>
+      <div class="tree-hint" id="treeHint">Нажмите на шарик, чтобы прочитать достижение</div>
+    </section>
+
+    <form class="card" id="form" autocomplete="off" novalidate>
+      <h2>Повесить своё достижение</h2>
+      <label class="lbl">
+        <span>Ваше имя</span>
+        <input type="text" id="name" maxlength="40" placeholder="Например, Аня">
+      </label>
+      <label class="lbl">
+        <span>Достижение</span>
+        <textarea id="text" maxlength="300" rows="3" placeholder="Например: научилась кататься на коньках"></textarea>
+      </label>
+      <div class="meta"><span id="counter">0 / 300</span></div>
+      <button class="save" type="submit" id="submit">🎄 Повесить на ёлку</button>
+      <div class="msg" id="msg" role="status" aria-live="polite"></div>
+    </form>
+
+    <section class="list-wrap" aria-label="Лента достижений">
+      <div class="list-head">
+        <h2>Лента достижений</h2>
+        <span class="cnt" id="listCount"></span>
+      </div>
+      <div id="list"></div>
+    </section>
+  </main>
+</div>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-hidden="true">
+  <div class="box">
+    <button class="close" id="modalClose" aria-label="Закрыть">×</button>
+    <div class="badge"><span class="dot" id="modalDot"></span><span id="modalNum"></span></div>
+    <h3 id="modalName"></h3>
+    <p class="txt" id="modalText"></p>
+    <div class="foot">
+      <span class="when" id="modalWhen"></span>
+      <button class="del" id="modalDel" hidden>Удалить</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ====================================================================
+     НАСТРОЙКА (один раз).
+     Вставьте сюда данные вашего проекта Supabase:
+     Supabase → Project Settings → API:
+       Project URL       → SUPABASE_URL
+       anon public key   → SUPABASE_KEY
+     Подробно — в файле README.md рядом с этим файлом.
+     ==================================================================== */
+  var SUPABASE_URL = 'https://ВАШ-ПРОЕКТ.supabase.co';
+  var SUPABASE_KEY = 'ВАШ-ANON-KEY';
+
+  var CONFIGURED = SUPABASE_URL.indexOf('ВАШ') === -1 && SUPABASE_KEY.indexOf('ВАШ') === -1;
+
+  var NS = 'http://www.w3.org/2000/svg';
+  var COLORS = ['#ff6b6b', '#ffd166', '#4cc9f0', '#43d9a3', '#c77dff', '#ff8fab', '#ffa94d', '#74c0fc'];
+
+  var state = {
+    items: [],
+    myTokens: {},
+    name: '',
+    newIds: {},
+    busy: false,
+    modalItem: null
+  };
+
+  function lsGet(key, def) {
+    try {
+      var v = localStorage.getItem(key);
+      return v ? JSON.parse(v) : def;
+    } catch (e) { return def; }
+  }
+  function lsSet(key, val) {
+    try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
+  }
+
+  state.myTokens = lsGet('elka_my_tokens', {}) || {};
+  state.name = lsGet('elka_name', '') || '';
+
+  var $ = function (id) { return document.getElementById(id); };
+  var nameInput = $('name');
+  var textInput = $('text');
+  var counter = $('counter');
+  var msgEl = $('msg');
+  var submitBtn = $('submit');
+  var form = $('form');
+  var listEl = $('list');
+  var ornEl = $('ornaments');
+  var modal = $('modal');
+
+  nameInput.value = state.name;
+
+  /* ---------- вспомогательное ---------- */
+  function plural(n, one, few, many) {
+    var a = Math.abs(n) % 100, b = a % 10;
+    if (a > 10 && a < 20) return many;
+    if (b > 1 && b < 5) return few;
+    if (b === 1) return one;
+    return many;
+  }
+
+  function colorFor(id) {
+    return COLORS[Math.abs(id) % COLORS.length];
+  }
+
+  function letterOf(name) {
+    var s = String(name || '').trim();
+    return s ? Array.from(s)[0].toUpperCase() : '★';
+  }
+
+  function fmtDate(iso) {
+    var d = new Date(iso);
+    if (isNaN(d)) return '';
+    try {
+      return new Intl.DateTimeFormat('ru-RU', { day: 'numeric', month: 'long' }).format(d);
+    } catch (e) {
+      return '';
+    }
+  }
+
+  /* ---------- геометрия ёлки (совпадает с SVG) ---------- */
+  var TIERS = [
+    { apex: 70, base: 300, half: 135 },
+    { apex: 205, base: 455, half: 180 },
+    { apex: 370, base: 610, half: 225 }
+  ];
+  var CX = 300, Y_TOP = 132, Y_BOTTOM = 584;
+
+  function halfWidthAt(y) {
+    var w = 0;
+    for (var i = 0; i < TIERS.length; i++) {
+      var t = TIERS[i];
+      if (y >= t.apex && y <= t.base) {
+        w = Math.max(w, t.half * (y - t.apex) / (t.base - t.apex));
+      }
+    }
+    return w;
+  }
+
+  function frac(x) { return x - Math.floor(x); }
+
+  // размер шарика зависит от того, сколько их уже на ёлке (ступенями —
+  // чтобы при добавлении нового шарика старые не перескакивали с места на место)
+  var RADIUS_STEPS = [[25, 16], [45, 14], [70, 12], [100, 10], [140, 8], [200, 7], [320, 6], [Infinity, 5.5]];
+  function radiusFor(n) {
+    for (var i = 0; i < RADIUS_STEPS.length; i++) {
+      if (n <= RADIUS_STEPS[i][0]) return RADIUS_STEPS[i][1];
+    }
+    return 5.5;
+  }
+
+  // детерминированная раскладка: шарик i встаёт в первое свободное место
+  // из последовательности «случайных на вид» точек, поэтому при добавлении
+  // нового достижения ранее повешенные шарики остаются на своих местах
+  function computePositions(items) {
+    var n = items.length;
+    var r = radiusFor(n);
+    var placed = [];
+    var out = [];
+    var minDist = r * 2 + 3;
+
+    for (var i = 0; i < n; i++) {
+      var best = null;
+      for (var k = 0; k < 80; k++) {
+        var t = frac((i + 1) * 0.6180339887498949 + k * 0.38196601125);
+        var u = frac((i + 1) * 0.7548776662466927 + k * 0.56984029099);
+        var y = Y_TOP + (Y_BOTTOM - Y_TOP) * (0.04 + 0.92 * t);
+        var half = Math.max(0, halfWidthAt(y) - r - 5);
+        var x = CX + (u * 2 - 1) * half;
+        var free = true;
+        for (var j = 0; j < placed.length; j++) {
+          var dx = placed[j].x - x, dy = placed[j].y - y;
+          if (dx * dx + dy * dy < minDist * minDist) { free = false; break; }
+        }
+        if (free) { best = { x: x, y: y, r: r }; break; }
+        if (!best) best = { x: x, y: y, r: r };
+      }
+      placed.push(best);
+      out.push(best);
+    }
+    return out;
+  }
+
+  /* ---------- отрисовка ёлки ---------- */
+  function renderTree() {
+    while (ornEl.firstChild) ornEl.removeChild(ornEl.firstChild);
+    var positions = computePositions(state.items);
+
+    state.items.forEach(function (item, i) {
+      var pos = positions[i];
+      var color = colorFor(item.id);
+
+      var g = document.createElementNS(NS, 'g');
+      g.setAttribute('class', 'orn');
+      g.setAttribute('transform', 'translate(' + pos.x.toFixed(1) + ',' + pos.y.toFixed(1) + ')');
+      g.setAttribute('tabindex', '0');
+      g.setAttribute('role', 'button');
+      g.setAttribute('aria-label', 'Достижение ' + item.name + ': ' + item.text);
+
+      var title = document.createElementNS(NS, 'title');
+      title.textContent = item.name + ': ' + item.text;
+      g.appendChild(title);
+
+      var cap = document.createElementNS(NS, 'circle');
+      cap.setAttribute('class', 'cap' + (state.newIds[item.id] ? ' pop' : ''));
+      cap.setAttribute('r', pos.r);
+      cap.setAttribute('cx', 0);
+      cap.setAttribute('cy', 0);
+      cap.setAttribute('fill', color);
+      cap.setAttribute('stroke', 'rgba(255,255,255,.5)');
+      cap.setAttribute('stroke-width', Math.max(0.8, pos.r * 0.09));
+      g.appendChild(cap);
+
+      var hl = document.createElementNS(NS, 'circle');
+      hl.setAttribute('cx', -pos.r * 0.32);
+      hl.setAttribute('cy', -pos.r * 0.36);
+      hl.setAttribute('r', pos.r * 0.26);
+      hl.setAttribute('fill', 'rgba(255,255,255,.42)');
+      hl.setAttribute('pointer-events', 'none');
+      g.appendChild(hl);
+
+      if (pos.r >= 7.5) {
+        var txt = document.createElementNS(NS, 'text');
+        txt.setAttribute('x', 0);
+        txt.setAttribute('y', pos.r * 0.34);
+        txt.setAttribute('text-anchor', 'middle');
+        txt.setAttribute('font-size', (pos.r * 1.02).toFixed(1));
+        txt.setAttribute('font-weight', '700');
+        txt.setAttribute('fill', '#0b1b3a');
+        txt.setAttribute('pointer-events', 'none');
+        txt.textContent = letterOf(item.name);
+        g.appendChild(txt);
+      }
+
+      g.addEventListener('click', function () { openModal(item); });
+      g.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openModal(item); }
+      });
+
+      ornEl.appendChild(g);
+    });
+
+    state.newIds = {};
+  }
+
+  /* ---------- лента ---------- */
+  function renderList() {
+    while (listEl.firstChild) listEl.removeChild(listEl.firstChild);
+
+    if (!state.items.length) {
+      var e = document.createElement('div');
+      e.className = 'empty';
+      e.textContent = 'Пока на ёлке пусто — станьте первым: напишите своё достижение и повесьте его на ёлку.';
+      listEl.appendChild(e);
+      return;
+    }
+
+    for (var i = state.items.length - 1; i >= 0; i--) {
+      (function (item) {
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'item';
+
+        var top = document.createElement('div');
+        top.className = 'top';
+
+        var dot = document.createElement('span');
+        dot.className = 'dot';
+        dot.style.background = colorFor(item.id);
+        dot.style.color = colorFor(item.id);
+        top.appendChild(dot);
+
+        var nm = document.createElement('span');
+        nm.className = 'name';
+        nm.textContent = item.name;
+        top.appendChild(nm);
+
+        var num = document.createElement('span');
+        num.className = 'num';
+        num.textContent = '№' + item.id;
+        top.appendChild(num);
+
+        var tm = document.createElement('span');
+        tm.className = 'time';
+        tm.textContent = fmtDate(item.createdAt);
+        top.appendChild(tm);
+
+        var p = document.createElement('p');
+        p.textContent = item.text;
+
+        btn.appendChild(top);
+        btn.appendChild(p);
+        btn.addEventListener('click', function () { openModal(item); });
+        listEl.appendChild(btn);
+      })(state.items[i]);
+    }
+  }
+
+  /* ---------- статистика ---------- */
+  function renderStats() {
+    var n = state.items.length;
+    var authors = {};
+    state.items.forEach(function (it) { authors[String(it.name).toLowerCase()] = true; });
+    var a = Object.keys(authors).length;
+
+    var stats = $('stats');
+    if (!n) {
+      stats.textContent = 'Ёлка ждёт первого достижения ✨';
+    } else {
+      stats.textContent = n + ' ' + plural(n, 'достижение', 'достижения', 'достижений') +
+        ' · ' + a + ' ' + plural(a, 'человек', 'человека', 'человек') + ' на ёлке';
+    }
+    $('listCount').textContent = n ? 'всего ' + n : '';
+    $('treeHint').textContent = n
+      ? 'Нажмите на шарик, чтобы прочитать достижение'
+      : 'Пока ёлка пустая — первый шарик ваш';
+  }
+
+  function render() {
+    renderStats();
+    renderTree();
+    renderList();
+  }
+
+  /* ---------- связь с Supabase ---------- */
+  function makeToken() {
+    var a = new Uint8Array(16);
+    (window.crypto || window.msCrypto).getRandomValues(a);
+    var s = '';
+    for (var i = 0; i < a.length; i++) s += ('0' + a[i].toString(16)).slice(-2);
+    return s;
+  }
+
+  function sbHeaders(extra) {
+    var h = { 'apikey': SUPABASE_KEY };
+    // Старый anon-ключ (начинается на eyJ) — это JWT, его шлют ещё и в Authorization.
+    // Новый publishable-ключ (sb_publishable_...) — только в заголовке apikey.
+    if (SUPABASE_KEY.indexOf('eyJ') === 0) h['Authorization'] = 'Bearer ' + SUPABASE_KEY;
+    if (extra) for (var k in extra) h[k] = extra[k];
+    return h;
+  }
+
+  function rowToItem(row) {
+    return { id: row.id, name: row.name, text: row.text, createdAt: row.created_at };
+  }
+
+  function apiList() {
+    return fetch(SUPABASE_URL + '/rest/v1/achievements?select=id,name,text,created_at&order=id.asc', {
+      headers: sbHeaders(),
+      cache: 'no-store'
+    }).then(function (r) {
+      if (!r.ok) throw new Error('server');
+      return r.json();
+    }).then(function (rows) {
+      return (Array.isArray(rows) ? rows : []).map(rowToItem);
+    });
+  }
+
+  function apiAdd(name, text, token) {
+    return fetch(SUPABASE_URL + '/rest/v1/achievements', {
+      method: 'POST',
+      headers: sbHeaders({ 'Content-Type': 'application/json', 'Prefer': 'return=representation' }),
+      body: JSON.stringify({ name: name, text: text, delete_token: token })
+    }).then(function (r) {
+      return r.json().catch(function () { return null; }).then(function (d) {
+        if (!r.ok) throw new Error('Не получилось сохранить — попробуйте ещё раз');
+        var row = Array.isArray(d) ? d[0] : d;
+        return rowToItem(row);
+      });
+    });
+  }
+
+  function apiRemove(id, token) {
+    return fetch(SUPABASE_URL + '/rest/v1/rpc/delete_achievement', {
+      method: 'POST',
+      headers: sbHeaders({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify({ p_id: id, p_token: token })
+    }).then(function (r) {
+      if (!r.ok) throw new Error('delete');
+      return true;
+    });
+  }
+
+  /* ---------- загрузка ---------- */
+  function load(markNew) {
+    return apiList()
+      .then(function (list) {
+        if (markNew) {
+          var lastBefore = state.items.length ? state.items[state.items.length - 1].id : 0;
+          list.forEach(function (it) { if (it.id > lastBefore) state.newIds[it.id] = true; });
+        }
+        state.items = list;
+        render();
+      });
+  }
+
+  /* ---------- окно достижения ---------- */
+  function openModal(item) {
+    state.modalItem = item;
+    var c = colorFor(item.id);
+    $('modalDot').style.background = c;
+    $('modalDot').style.color = c;
+    $('modalNum').textContent = 'Достижение №' + item.id;
+    $('modalName').textContent = item.name;
+    $('modalText').textContent = item.text;
+    $('modalWhen').textContent = fmtDate(item.createdAt);
+    var delBtn = $('modalDel');
+    delBtn.hidden = !state.myTokens[item.id];
+    modal.classList.add('open');
+    modal.setAttribute('aria-hidden', 'false');
+  }
+
+  function closeModal() {
+    modal.classList.remove('open');
+    modal.setAttribute('aria-hidden', 'true');
+    state.modalItem = null;
+  }
+
+  $('modalClose').addEventListener('click', closeModal);
+  modal.addEventListener('click', function (e) { if (e.target === modal) closeModal(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeModal(); });
+
+  $('modalDel').addEventListener('click', function () {
+    var item = state.modalItem;
+    if (!item) return;
+    var token = state.myTokens[item.id];
+    if (!token) return;
+    if (!window.confirm('Удалить это достижение с ёлки?')) return;
+    apiRemove(item.id, token).then(function () {
+      delete state.myTokens[item.id];
+      lsSet('elka_my_tokens', state.myTokens);
+      closeModal();
+      return load(false);
+    }).catch(function () {
+      setMsg('Не получилось удалить — попробуйте ещё раз', 'err');
+    });
+  });
+
+  /* ---------- форма ---------- */
+  function setMsg(text, kind) {
+    msgEl.textContent = text || '';
+    msgEl.className = 'msg' + (kind ? ' ' + kind : '');
+  }
+
+  function updateCounter() {
+    var len = textInput.value.length;
+    counter.textContent = len + ' / 300';
+    counter.style.color = len > 270 ? '#ffb3b3' : '';
+  }
+  textInput.addEventListener('input', updateCounter);
+  nameInput.addEventListener('input', function () { if (msgEl.textContent) setMsg('', ''); });
+  textInput.addEventListener('input', function () { if (msgEl.textContent) setMsg('', ''); });
+  updateCounter();
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (!CONFIGURED) { setMsg('Приложение ещё не подключено к базе — впишите адрес и ключ Supabase в index.html (см. README)', 'err'); return; }
+    if (state.busy) return;
+
+    var name = nameInput.value.replace(/\s+/g, ' ').trim();
+    var text = textInput.value.trim();
+
+    if (!name) { setMsg('Напишите, пожалуйста, имя', 'err'); nameInput.focus(); return; }
+    if (!text) { setMsg('Напишите своё достижение', 'err'); textInput.focus(); return; }
+
+    state.busy = true;
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Вешаем на ёлку…';
+    setMsg('', '');
+
+    var newToken = makeToken();
+    apiAdd(name, text, newToken).then(function (item) {
+      var data = { id: item.id, token: newToken };
+      state.myTokens[data.id] = data.token;
+      lsSet('elka_my_tokens', state.myTokens);
+      state.name = name;
+      lsSet('elka_name', name);
+
+      textInput.value = '';
+      updateCounter();
+      setMsg('Готово! Ваше достижение на ёлке 🎉', 'ok');
+
+      return load(true).then(function () {
+        if (data.id) state.newIds[data.id] = false;
+      });
+    }).catch(function (err) {
+      var m = err && err.message;
+      if (!m || m === 'Failed to fetch' || m === 'Load failed') {
+        m = 'Нет связи с сервером. Проверьте интернет и попробуйте снова.';
+      }
+      setMsg(m, 'err');
+    }).then(function () {
+      state.busy = false;
+      submitBtn.disabled = false;
+      submitBtn.textContent = '🎄 Повесить на ёлку';
+    });
+  });
+
+  /* ---------- снег ---------- */
+  (function makeSnow() {
+    var box = $('snow');
+    for (var i = 0; i < 26; i++) {
+      var s = document.createElement('i');
+      var size = 2 + Math.random() * 4;
+      s.style.left = (Math.random() * 100).toFixed(1) + 'vw';
+      s.style.width = size.toFixed(1) + 'px';
+      s.style.height = size.toFixed(1) + 'px';
+      s.style.opacity = (0.25 + Math.random() * 0.5).toFixed(2);
+      s.style.animationDuration = (8 + Math.random() * 12).toFixed(1) + 's';
+      s.style.animationDelay = (-Math.random() * 16).toFixed(1) + 's';
+      box.appendChild(s);
+    }
+  })();
+
+  /* ---------- старт ---------- */
+  render();
+
+  if (!CONFIGURED) {
+    $('stats').textContent = 'Нужна настройка: впишите адрес и ключ Supabase';
+    $('treeHint').textContent = 'После настройки здесь появится ёлка';
+    submitBtn.disabled = true;
+    setMsg('Этот файл ещё не подключён к базе. Откройте index.html и впишите адрес и ключ Supabase — как это сделать, написано в README.md рядом.', 'err');
+    return;
+  }
+
+  load(false).catch(function () {
+    $('stats').textContent = 'Нет связи с сервером — обновите страницу';
+    setMsg('Не удалось загрузить ёлку. Проверьте интернет и обновите страницу.', 'err');
+  });
+
+  setInterval(function () {
+    if (document.visibilityState === 'visible' && !state.busy) {
+      load(false).catch(function () {});
+    }
+  }, 8000);
+
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'visible') load(false).catch(function () {});
+  });
+})();
+</script>
+</body>
+</html>
